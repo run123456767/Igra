@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=yes, viewport-fit=cover">
+  <title>Пропавший смайлик</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    }
+    body {
+      background: #0b0e14;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+      margin: 0;
+    }
+    .game-container {
+      width: 100%;
+      max-width: 420px;
+      background: #1b1f2d;
+      border-radius: 56px;
+      padding: 22px 16px 28px;
+      box-shadow: 0 30px 50px rgba(0, 0, 0, 0.8), inset 0 1px 3px rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      color: #ccd6f0;
+      font-weight: 600;
+      font-size: 1.1rem;
+      padding: 0 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .score-box {
+      background: #242c40;
+      padding: 10px 22px;
+      border-radius: 40px;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.6);
+      color: #f9d85b;
+      font-size: 1.3rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .level-badge {
+      background: #39425c;
+      padding: 8px 20px;
+      border-radius: 40px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #e0e7fc;
+    }
+    .difficulty-badge {
+      background: #4a3550;
+      padding: 6px 16px;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #e2b8f0;
+      letter-spacing: 0.5px;
+    }
+    .emojis-stage {
+      width: 100%;
+      background: #141924;
+      border-radius: 60px;
+      padding: 24px 10px;
+      box-shadow: inset 0 10px 20px rgba(0,0,0,0.8), 0 14px 24px rgba(0,0,0,0.6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      transition: background 0.45s ease, box-shadow 0.45s ease, filter 0.45s ease;
+      position: relative;
+      overflow: hidden;
+      min-height: 100px;
+    }
+    .emojis-stage.full-black {
+      background: #000000;
+      box-shadow: inset 0 0 30px rgba(0,0,0,1), 0 10px 20px rgba(0,0,0,0.9);
+      filter: brightness(0);
+      transition: background 0.5s ease, box-shadow 0.5s ease, filter 0.5s ease;
+    }
+    .emoji-card {
+      font-size: 3.8rem;
+      line-height: 1;
+      filter: drop-shadow(0 10px 12px rgba(0,0,0,0.7));
+      background: rgba(255,255,255,0.04);
+      padding: 10px 4px;
+      border-radius: 34px;
+      min-width: 70px;
+      text-align: center;
+      transition: opacity 0.3s ease, transform 0.25s ease, font-size 0.3s ease;
+    }
+    .emoji-card.small {
+      font-size: 3rem;
+    }
+    .emoji-card.xsmall {
+      font-size: 2.4rem;
+    }
+    .emoji-card.xxsmall {
+      font-size: 2rem;
+    }
+    .emoji-card.invisible {
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    .instruction {
+      color: #b9c3df;
+      font-weight: 500;
+      font-size: 1rem;
+      text-align: center;
+      background: #272f44;
+      padding: 10px 20px;
+      border-radius: 30px;
+      margin: 2px 0;
+    }
+    .answers-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      margin-top: 4px;
+    }
+    .answer-btn {
+      background: #313b54;
+      border: none;
+      font-size: 3.2rem;
+      padding: 16px 10px;
+      border-radius: 36px;
+      box-shadow: 0 8px 0 #141c2b, 0 12px 20px rgba(0, 0, 0, 0.55);
+      color: white;
+      cursor: pointer;
+      transition: all 0.08s ease;
+      min-width: 75px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      line-height: 1;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      touch-action: manipulation;
+    }
+    .answer-btn.small-btn {
+      font-size: 2.5rem;
+      min-width: 65px;
+      padding: 12px 8px;
+    }
+    .answer-btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 4px 0 #0d111c, 0 9px 16px rgba(0,0,0,0.65);
+      background: #424f71;
+    }
+    .answer-btn.correct-glow {
+      background: #3b6e4f;
+      box-shadow: 0 6px 0 #1e3827;
+    }
+    .answer-btn.wrong-glow {
+      background: #8f4753;
+      box-shadow: 0 6px 0 #50242c;
+    }
+    .message-area {
+      font-weight: 700;
+      font-size: 1.2rem;
+      min-height: 2.2rem;
+      color: #f7d96a;
+      text-align: center;
+      margin: 2px 0 0;
+    }
+    .next-btn {
+      background: #f7ce4a;
+      border: none;
+      color: #121624;
+      font-weight: 800;
+      font-size: 1.3rem;
+      padding: 14px 38px;
+      border-radius: 50px;
+      letter-spacing: 0.8px;
+      box-shadow: 0 9px 0 #b68a26, 0 14px 26px rgba(0,0,0,0.55);
+      transition: 0.08s ease;
+      text-transform: uppercase;
+      margin-top: 6px;
+      width: fit-content;
+      touch-action: manipulation;
+    }
+    .next-btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 4px 0 #7a601c, 0 12px 20px rgba(0,0,0,0.65);
+      background: #eabb3e;
+    }
+    .next-btn:disabled {
+      opacity: 0.35;
+      transform: translateY(4px);
+      box-shadow: 0 4px 0 #7a601c, 0 8px 14px rgba(0,0,0,0.45);
+      pointer-events: none;
+    }
+    .restart-btn {
+      background: transparent;
+      border: 2px solid #596386;
+      color: #cdd7f3;
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 10px 26px;
+      border-radius: 40px;
+      background: #1d2336;
+      box-shadow: 0 5px 0 #10131f;
+      transition: 0.08s;
+      touch-action: manipulation;
+    }
+    .restart-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #0a0c14;
+    }
+  </style>
+</head>
+<body>
+<div class="game-container">
+  <div class="header">
+    <span class="level-badge" id="levelDisplay">Уровень 1</span>
+    <span class="difficulty-badge" id="difficultyDisplay">😊 3 смайлика</span>
+    <span class="score-box">⭐ <span id="scoreDisplay">0</span></span>
+  </div>
+  <div id="emojiContainer" class="emojis-stage"></div>
+  <div class="instruction" id="instructionText">👀 Запомни порядок</div>
+  <div id="answersContainer" class="answers-grid"></div>
+  <div class="message-area" id="messageBox"></div>
+  <button id="nextButton" class="next-btn" disabled>▶ Дальше</button>
+  <button id="restartButton" class="restart-btn">🔄 Заново</button>
+</div>
+<script>
+  (function() {
+    const FULL_EMOJI_SET = ["🐶", "🐱", "🐭", "🐹", "🐰", "🦊", "🐻", "🐼", "🐨", "🐯", "🦁", "🐮", "🐷", "🐸", "🐵", "🐔", "🐧", "🐦", "🐤", "🦄", "🐌", "🐞", "🐙", "🦀", "🐠", "🐬", "🐳", "🦜", "🐿️", "🦩", "🐊", "🐢", "🐍", "🦎", "🐫", "🐘", "🦏", "🐃", "🐄", "🐖", "🐏", "🐑", "🦙", "🐐", "🦌", "🐕", "🐩", "🐈", "🐓", "🦃", "🕊️"];
+    
+    let currentDisplayEmojis = [];   
+    let correctEmoji = '';          
+    let answerOptions = [];         
+    
+    let score = 0;
+    let level = 1;
+    let emojiCount = 3;
+    
+    let phase = 'showing';         
+    let roundActive = false;
+    let userAnswered = false;
+    
+    const emojiContainer = document.getElementById('emojiContainer');
+    const answersContainer = document.getElementById('answersContainer');
+    const instructionText = document.getElementById('instructionText');
+    const messageBox = document.getElementById('messageBox');
+    const nextButton = document.getElementById('nextButton');
+    const restartButton = document.getElementById('restartButton');
+    const levelDisplay = document.getElementById('levelDisplay');
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const difficultyDisplay = document.getElementById('difficultyDisplay');
+    
+    let darkTimer = null;
+    let roundTimer = null;
+    
+    // Функция расчета количества смайликов (максимум 9)
+    function getEmojiCountForScore(score) {
+      if (score < 2) return 3;      // 0-1 очков: 3 смайлика
+      if (score < 4) return 4;      // 2-3 очков: 4 смайлика
+      if (score < 7) return 5;      // 4-6 очков: 5 смайликов
+      if (score < 10) return 6;     // 7-9 очков: 6 смайликов
+      if (score < 14) return 7;     // 10-13 очков: 7 смайликов
+      if (score < 18) return 8;     // 14-17 очков: 8 смайликов
+      return 9;                      // 18+ очков: 9 смайликов
+    }
+    
+    function getRandomUniqueEmojis(count, excludeList = []) {
+      const available = FULL_EMOJI_SET.filter(e => !excludeList.includes(e));
+      const shuffled = [...available].sort(() => Math.random() - 0.5);
+      return shuffled.slice(0, Math.min(count, available.length));
+    }
+    
+    function updateMeta() {
+      levelDisplay.textContent = `Уровень ${level}`;
+      scoreDisplay.textContent = score;
+      difficultyDisplay.textContent = `😊 ${emojiCount} смайлика`;
+    }
+    
+    function clearAllTimers() {
+      if (darkTimer) { clearTimeout(darkTimer); darkTimer = null; }
+      if (roundTimer) { clearTimeout(roundTimer); roundTimer = null; }
+    }
+    
+    function resetRoundState() {
+      clearAllTimers();
+      phase = 'showing';
+      userAnswered = false;
+      roundActive = false;
+      correctEmoji = '';
+      nextButton.disabled = true;
+      messageBox.textContent = '';
+      emojiContainer.classList.remove('full-black');
+      document.querySelectorAll('.emoji-card').forEach(c => c.classList.remove('invisible'));
+      document.querySelectorAll('.answer-btn').forEach(b => b.classList.remove('correct-glow', 'wrong-glow'));
+    }
+    
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+    
+    function getSizeClass(count) {
+      if (count <= 4) return '';
+      if (count <= 6) return 'small';
+      if (count <= 8) return 'xsmall';
+      return 'xxsmall';
+    }
+    
+    function getButtonSizeClass(count) {
+      if (count <= 5) return '';
+      return 'small-btn';
+    }
+    
+    function generateNewRound() {
+      resetRoundState();
+      
+      // Обновляем количество смайликов на основе счета
+      emojiCount = getEmojiCountForScore(score);
+      
+      // Выбираем случайные смайлики для отображения
+      currentDisplayEmojis = getRandomUniqueEmojis(emojiCount, []);
+      
+      // Выбираем случайный индекс для исчезновения
+      const hiddenIndex = Math.floor(Math.random() * emojiCount);
+      correctEmoji = currentDisplayEmojis[hiddenIndex];
+      
+      // Создаем варианты ответов (правильный + отвлекающие)
+      const distractorsCount = Math.min(2, FULL_EMOJI_SET.length - emojiCount);
+      const distractors = getRandomUniqueEmojis(distractorsCount, currentDisplayEmojis);
+      answerOptions = shuffleArray([correctEmoji, ...distractors]);
+      
+      renderDisplayEmojis(currentDisplayEmojis);
+      renderAnswerButtons(answerOptions);
+      
+      instructionText.textContent = `👀 Запомни ${emojiCount} смайлика`;
+      messageBox.textContent = '';
+      
+      roundActive = true;
+      phase = 'showing';
+      
+      // Время на запоминание зависит от количества смайликов
+      const memorizeTime = 1500 + (emojiCount * 300);
+      
+      roundTimer = setTimeout(() => {
+        if (!roundActive) return;
+        phase = 'dark';
+        
+        emojiContainer.classList.add('full-black');
+        
+        const cards = Array.from(document.querySelectorAll('.emoji-card'));
+        if (cards.length === emojiCount) {
+          const emojisValues = cards.map(c => c.textContent);
+          const shuffledValues = shuffleArray([...emojisValues]);
+          
+          cards.forEach((card, idx) => {
+            card.textContent = shuffledValues[idx];
+            card.dataset.index = idx;
+          });
+          
+          // Находим новый индекс правильного смайлика после перемешивания
+          const newHiddenIndex = shuffledValues.findIndex(emoji => emoji === correctEmoji);
+          const finalHiddenIndex = newHiddenIndex !== -1 ? newHiddenIndex : 0;
+          
+          cards.forEach(c => c.classList.remove('invisible'));
+          if (cards[finalHiddenIndex]) {
+            cards[finalHiddenIndex].classList.add('invisible');
+          }
+        }
+        
+        instructionText.textContent = '🌑 Какой исчез?';
+        
+        darkTimer = setTimeout(() => {
+          if (!roundActive || phase !== 'dark') return;
+          phase = 'answer';
+          emojiContainer.classList.remove('full-black');
+          instructionText.textContent = '👉 Выбери пропавший смайлик';
+        }, 800);
+      }, memorizeTime);
+    }
+    
+    function renderDisplayEmojis(emojis) {
+      emojiContainer.innerHTML = '';
+      const sizeClass = getSizeClass(emojis.length);
+      emojis.forEach((emoji, idx) => {
+        const card = document.createElement('div');
+        card.className = `emoji-card ${sizeClass}`;
+        card.textContent = emoji;
+        card.dataset.index = idx;
+        emojiContainer.appendChild(card);
+      });
+    }
+    
+    function renderAnswerButtons(options) {
+      answersContainer.innerHTML = '';
+      const btnSizeClass = getButtonSizeClass(options.length);
+      options.forEach((emoji, index) => {
+        const btn = document.createElement('button');
+        btn.className = `answer-btn ${btnSizeClass}`;
+        btn.textContent = emoji;
+        btn.dataset.emoji = emoji;
+        btn.dataset.index = index;
+        btn.addEventListener('click', answerHandler);
+        answersContainer.appendChild(btn);
+      });
+    }
+    
+    function answerHandler(e) {
+      const btn = e.currentTarget;
+      const selectedEmoji = btn.dataset.emoji;
+      
+      if (!roundActive || userAnswered) return;
+      if (phase !== 'answer' && phase !== 'dark') return;
+      
+      userAnswered = true;
+      roundActive = false;
+      clearAllTimers();
+      
+      const isCorrect = (selectedEmoji === correctEmoji);
+      
+      const allButtons = document.querySelectorAll('.answer-btn');
+      allButtons.forEach(b => {
+        b.classList.remove('correct-glow', 'wrong-glow');
+        if (b.dataset.emoji === correctEmoji) {
+          b.classList.add('correct-glow');
+        } else if (b.dataset.emoji === selectedEmoji && !isCorrect) {
+          b.classList.add('wrong-glow');
+        }
+      });
+      
+      emojiContainer.classList.remove('full-black');
+      document.querySelectorAll('.emoji-card').forEach(c => c.classList.remove('invisible'));
+      
+      if (isCorrect) {
+        score += 1;
+        messageBox.textContent = '✅ Верно! Супер!';
+        instructionText.textContent = '🎉 Отличная память';
+      } else {
+        messageBox.textContent = `❌ Ошибка! Пропал ${correctEmoji}`;
+        instructionText.textContent = '😕 Ничего страшного';
+      }
+      
+      level = Math.floor(score / 2) + 1;
+      updateMeta();
+      nextButton.disabled = false;
+    }
+    
+    function goToNextRound() {
+      if (!userAnswered && roundActive) return;
+      generateNewRound();
+      updateMeta();
+    }
+    
+    function restartGame() {
+      clearAllTimers();
+      resetRoundState();
+      score = 0;
+      level = 1;
+      emojiCount = 3;
+      updateMeta();
+      generateNewRound();
+    }
+    
+    nextButton.addEventListener('click', goToNextRound);
+    restartButton.addEventListener('click', restartGame);
+    
+    function initialGame() {
+      score = 0;
+      level = 1;
+      emojiCount = 3;
+      updateMeta();
+      generateNewRound();
+    }
+    initialGame();
+    
+    document.addEventListener('touchstart', function(){}, {passive: true});
+  })();
+</script>
+</body>
+</html>
